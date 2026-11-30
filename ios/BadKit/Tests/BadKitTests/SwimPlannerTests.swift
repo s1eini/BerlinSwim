@@ -39,6 +39,23 @@ func planner(training: Int = 60, change: Int = 15, configure: (inout SwimPrefere
         Slot(start: t(14), end: t(22, 30), kind: .public, label: "öffentl. Schwimmen"),
     ], lane: 25)
 
+    @Test func openButTooLateIsMissedNotClosed() {
+        // 21:10: the pool is open (Einlass bis 21:00 is over) -> windows exist today, none workable
+        let late = planner().plan(for: evening, now: t(21, 10), travel: 10 * 60)
+        #expect(late.status == .notToday && late.missedToday)
+        // 22:30: nothing left today at all -> not "missed"
+        let over = planner().plan(for: evening, now: t(22, 30), travel: 10 * 60)
+        #expect(over.status == .notToday && !over.missedToday)
+    }
+
+    @Test func missedTodayNeverPointsBackToTodaysWindow() {
+        // schedule data covers only today: no later day to point to
+        let late = planner().plan(for: evening, now: t(21, 10), travel: 10 * 60)
+        #expect(late.missedToday && late.nextWindow == nil)
+        #expect(late.statusTitle == L("Heute zu spät"))
+        #expect(late.statusSentence == L("Heute zu spät"))
+    }
+
     @Test func womenOnlyIsHintByDefault() {
         let plan = planner().plan(for: womenToday, now: t(16, day: 23), travel: 20 * 60)
         #expect(plan.status == .notToday)

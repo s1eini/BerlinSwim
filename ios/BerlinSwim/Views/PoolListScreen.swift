@@ -5,13 +5,18 @@ import SwiftUI
 struct PoolListScreen: View {
     @Environment(AppModel.self) private var model
     @State private var showAll = false
+    @State private var showLate = false
 
     private var favorites: [SwimPlan] { model.plans.filter { model.isFavorite($0.pool) } }
     private var reachable: [SwimPlan] {
         model.plans.filter { !model.isFavorite($0.pool) && $0.status <= .tight }
     }
+    /// Open today, but not in time for the chosen swim length / travel.
+    private var late: [SwimPlan] {
+        model.plans.filter { !model.isFavorite($0.pool) && $0.status > .tight && $0.missedToday }
+    }
     private var others: [SwimPlan] {
-        model.plans.filter { !model.isFavorite($0.pool) && $0.status > .tight }
+        model.plans.filter { !model.isFavorite($0.pool) && $0.status > .tight && !$0.missedToday }
     }
 
     var body: some View {
@@ -31,16 +36,8 @@ struct PoolListScreen: View {
                     section("Favoriten", favorites)
                     section(model.travelKnown ? "Erreichbar" : "Jetzt offen", reachable)
                     if noneLeftToday { noneLeftTodayView }
-                    if !others.isEmpty {
-                        DisclosureGroup(isExpanded: $showAll) {
-                            LazyVStack(spacing: 12) { cards(others) }.padding(.top, 8)
-                        } label: {
-                            Text("Geschlossen")
-                                .font(.headline).foregroundStyle(.white)
-                        }
-                        .tint(.white)
-                        .padding(.horizontal, 4)
-                    }
+                    if !late.isEmpty { collapsible(lateTitle, late, isExpanded: $showLate) }
+                    if !others.isEmpty { collapsible("Geschlossen", others, isExpanded: $showAll) }
                     if model.plans.isEmpty { emptyState }
                     footer
                 }
@@ -116,6 +113,22 @@ struct PoolListScreen: View {
                 .padding(.top, 8)
             cards(plans)
         }
+    }
+
+    /// "erreichbar" only makes sense when travel time is part of the plan.
+    private var lateTitle: LocalizedStringKey {
+        model.travelKnown && model.preferences.travelSet ? "Nicht rechtzeitig erreichbar" : "Heute zu spät"
+    }
+
+    private func collapsible(_ title: LocalizedStringKey, _ plans: [SwimPlan], isExpanded: Binding<Bool>) -> some View {
+        DisclosureGroup(isExpanded: isExpanded) {
+            LazyVStack(spacing: 12) { cards(plans) }.padding(.top, 8)
+        } label: {
+            Text(title)
+                .font(.headline).foregroundStyle(.white)
+        }
+        .tint(.white)
+        .padding(.horizontal, 4)
     }
 
     private func cards(_ plans: [SwimPlan]) -> some View {

@@ -185,7 +185,7 @@ struct SwimWidgetView: View {
         }
     }
 
-    private func detail(_ plan: SwimPlan) -> String { plan.statusDetail ?? plan.status.title }
+    private func detail(_ plan: SwimPlan) -> String { plan.statusDetail ?? plan.statusTitle }
 
     private func timeLines(_ plan: SwimPlan) -> (caption: String, value: String) {
         plan.timeLines(relativeTo: entry.date)

@@ -824,6 +824,26 @@
         }
       }
     },
+    "Nicht rechtzeitig erreichbar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not reachable in time"
+          }
+        }
+      }
+    },
+    "Heute zu spät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too late today"
+          }
+        }
+      }
+    },
     "Über" : {
       "localizations" : {
         "en" : {

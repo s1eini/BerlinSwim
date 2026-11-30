@@ -398,6 +398,46 @@
         }
       }
     },
+    "heute zu spät": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "too late today"
+          }
+        }
+      }
+    },
+    "Heute zu spät": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too late today"
+          }
+        }
+      }
+    },
+    "Heute zu spät, öffnet morgen %@ Uhr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too late today, opens tomorrow %@"
+          }
+        }
+      }
+    },
+    "Heute zu spät, öffnet %@ %@ Uhr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too late today, opens %1$@ %2$@"
+          }
+        }
+      }
+    },
     "Geschlossen bis morgen %@ Uhr": {
       "localizations": {
         "en": {

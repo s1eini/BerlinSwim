@@ -99,6 +99,11 @@ public extension SwimPlan.Status {
 }
 
 public extension SwimPlan {
+    /// `status.title`, but "Heute zu spät" for open pools that can't be made in time (instead of "Geschlossen").
+    var statusTitle: String {
+        status == .notToday && missedToday ? L("Heute zu spät") : status.title
+    }
+
     /// Short value next to / under the status, e.g. "bis 21:30", "noch 45 min", "ab 16:00", "morgen ab 06:30".
     var statusDetail: String? {
         let clock = Fmt.clock
@@ -119,6 +124,7 @@ public extension SwimPlan {
         case .goNow: (L("schwimmen bis"), swimEnd.map(Fmt.clock) ?? "–") // Badeschluss, not closing time
         case .tight: (L("nur noch"), Fmt.minutes(usableMinutes))
         case .later: (L("öffnet"), window.map { Fmt.clock($0.start) } ?? "–")
+        case .notToday where missedToday: (L("heute zu spät"), nextWindow.map { Fmt.dayFrom($0.start, relativeTo: now) } ?? "")
         case .notToday, .closed: (status.title, nextWindow.map { Fmt.dayFrom($0.start, relativeTo: now) } ?? "")
         }
     }
@@ -136,6 +142,14 @@ public extension SwimPlan {
             return L("Nur noch \(Fmt.minutes(usableMinutes)) Schwimmzeit")
         case .later:
             return window.map { L("Öffnet um \(Fmt.clock($0.start)) Uhr") } ?? status.title
+        case .notToday where missedToday:
+            guard let next = nextWindow?.start else { return L("Heute zu spät") }
+            let cal = Calendar.berlin, time = Fmt.clock(next)
+            if let tomorrow = cal.date(byAdding: .day, value: 1, to: plannedAt), cal.isDate(next, inSameDayAs: tomorrow) {
+                return L("Heute zu spät, öffnet morgen \(time) Uhr")
+            }
+            let weekday = next.formatted(Date.FormatStyle(timeZone: cal.timeZone).weekday(.wide).locale(.autoupdatingCurrent))
+            return L("Heute zu spät, öffnet \(weekday) \(time) Uhr")
         case .notToday, .closed:
             guard let next = nextWindow?.start else { return L("Geschlossen") }
             let cal = Calendar.berlin, time = Fmt.clock(next)

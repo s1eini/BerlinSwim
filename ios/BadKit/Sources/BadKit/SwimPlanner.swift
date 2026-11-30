@@ -139,6 +139,9 @@ public struct SwimPlan: Sendable, Identifiable, Hashable {
     /// Next window when nothing fits today.
     public var nextWindow: SwimWindow?
     public var closedReason: String?
+    /// Open today (windows exist), but none can be made in time with the travel and swim length: "too late",
+    /// as opposed to really closed.
+    public var missedToday = false
     /// Live occupancy, if the site reports one for this pool.
     public var occupancy: Occupancy?
     /// False when there is no usable location: travel is 0 and the plan is about opening times only.
@@ -310,7 +313,10 @@ public struct SwimPlanner: Sendable {
             }
         }
         plan.status = .notToday
-        plan.nextWindow = all.first { $0.start >= endOfToday } ?? plan.nextWindow
+        plan.missedToday = all.contains { $0.end > now && $0.start < endOfToday }
+        // "Too late today" must point to a later day, never back to the window that was just missed.
+        let later = all.first { $0.start >= endOfToday }
+        plan.nextWindow = plan.missedToday ? later : (later ?? plan.nextWindow)
         return plan
     }
 
