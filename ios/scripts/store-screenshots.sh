@@ -6,12 +6,13 @@
 #   DUO_INNER=1 ios/scripts/store-screenshots.sh     → only the Duo, display 3, files duoinner_1_…duoinner_4_
 # DUO_ONLY=1 ios/scripts/store-screenshots.sh      → only the folded Duo (outer display), files duo_1_…duo_4_
 # All devices must run iOS 27.2 (check with `xcrun simctl list devices`; the 17 Pro Max also exists on 26.5).
+# ONLY=list ios/scripts/store-screenshots.sh      → only the home screen shots (1_list), e.g. after a home screen change
 # Needs a debug build of the app in DerivedData (xcodebuild -scheme BerlinSwim -destination 'id=<udid>' build).
 set -e
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 ROOT=${0:A:h}/../..
 UDID=${UDID:-52E6F644-9A8D-4BDA-B239-8C384A044634}   # iPhone 17 Pro Max, iOS 27.2
-APP=$(find ~/Library/Developer/Xcode/DerivedData -name BerlinSwim.app -path '*Debug-iphonesimulator*' -not -path '*Index.noindex*' | head -1)
+APP=${APP:-$(find ~/Library/Developer/Xcode/DerivedData -name BerlinSwim.app -path '*Debug-iphonesimulator*' -not -path '*Index.noindex*' | head -1)}
 POOL=${POOL:-49}                                      # Stadtbad Neukölln
 
 DUO=${DUO:-FBA0658B-919D-45AF-A466-A27A18011431}      # iPhone Duo (folded: --display=1)
@@ -47,6 +48,7 @@ for pair in de-DE:de en-GB:en; do
   for dev in $devices; do
     u=${dev%%:*}; pre=${dev#*:}
     shot $u $loc $lang ${pre}1_list
+    [[ $ONLY == list ]] && continue
     shot $u $loc $lang ${pre}2_detail -openPool $POOL
     shot $u $loc $lang ${pre}4_map -sheet map -mapSelect $POOL
   done

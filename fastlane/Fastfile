@@ -165,7 +165,7 @@ platform :ios do
     end
   end
 
-  desc "Give build #{BUILD} of #{VERSION} to the TestFlight group 'Extern' (submits for beta review if needed)"
+  desc "Give build #{BUILD} of #{VERSION} to the TestFlight groups 'Extern' and 'Website' (submits for beta review if needed)"
   lane :external do
     notes = ->(lang) { File.read(File.join(TESTFLIGHT_NOTES, "#{lang}.txt")).strip }
     upload_to_testflight(
@@ -174,7 +174,7 @@ platform :ios do
       app_version: VERSION,
       build_number: BUILD,
       distribute_external: true,
-      groups: ["Extern"], # exact name as in App Store Connect; fastlane silently ignores unknown names
+      groups: ["Extern", "Website"], # exact name as in App Store Connect; fastlane silently ignores unknown names
       notify_external_testers: true,
       localized_build_info: {
         "de-DE" => { whats_new: notes.call("de-DE") },
