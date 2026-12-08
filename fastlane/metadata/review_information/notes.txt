@@ -1,0 +1,27 @@
+PURPOSE & AUDIENCE
+BerlinSwim answers one question for people in Berlin: "Where can I swim right now, and will I still make it?"
+Berlin's public pools publish their lane-swimming times on separate web pages. The times differ from pool to pool, change often (seasons, holidays, closures), and the lane allocation switches during the day (clubs, courses, women-only sessions). Every pool also has an entry cut-off (Einlassschluss) that is earlier than the closing time (Badeschluss). From the public information alone it is hard to get an overview.
+The app combines all pools into one list, shows each as open / closing soon / closed, and takes cut-offs, your training duration and your travel time into account. It also filters by 50 m pool, sauna etc. and shows prices, facilities and directions.
+Audience: recreational and training swimmers in Berlin. Unofficial app, not affiliated with the Berliner Bäder-Betriebe.
+
+HOW TO USE (no login)
+No account, login or setup needed. Launch the app, the pool list loads automatically.
+1. Pool list with status. Tap a pool for times, water temperature, facilities, prices, directions.
+2. Map button: all pools on a map, tap a pin for the pool card.
+3. Settings (gear icon): training duration, travel mode, filters.
+4. Optional home screen widget.
+German and English.
+
+NO USER CONTENT / PAID CONTENT
+No accounts, user-generated content, in-app purchases or ads. Only an optional external tip-jar link (Ko-fi) in Settings.
+
+EXTERNAL SERVICES
+- Pool data (times, prices, facilities) comes from the public website berlinerbaeder.de. A scheduled GitHub Actions job converts it to JSON on GitHub Pages (berlinswim.eatbl.de), which the app downloads.
+- Apple MapKit and CoreLocation (optional: sorting by distance and trip time; location stays on the device).
+- No analytics, tracking or third-party SDKs.
+
+REGIONS
+Berlin only. Otherwise the app works the same everywhere. Outside Berlin the map shows Berlin and location-based features are off.
+
+REGULATION / THIRD-PARTY MATERIAL
+Not a regulated industry. The app shows factual public information (opening times, prices) with source credit. It uses no logos or images of the operator.

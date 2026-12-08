@@ -345,7 +345,16 @@ struct FilterBar: View {
 
     /// Toggle chip: active = solid white with checkmark, inactive = clear glass.
     private func chip(_ title: String, _ symbol: String, active: Bool) -> some View {
-        Label(title, systemImage: active ? "checkmark" : symbol)
+        HStack(spacing: 5) { // explicit gap: Label's default icon–title spacing is a bit wide
+            ZStack { // both stacked: the slot is as wide as the wider of the two, so the chip keeps its size when toggled
+                Image(systemName: symbol).opacity(active ? 0 : 1)
+                Image(systemName: "checkmark").opacity(active ? 1 : 0)
+            }
+            Text(title).fontWeight(.semibold).hidden() // reserves the bold width, so medium ↔ semibold doesn't resize
+                .overlay { Text(title) }
+        }
+            .imageScale(.small)
+            .frame(height: 18) // fixed: symbols differ in glyph height (sauna, wheelchair…) and must not change the chip height
             .font(.footnote.weight(active ? .semibold : .medium)) // secondary: smaller than the two main dropdowns
             .foregroundStyle(active ? Color(red: 0.05, green: 0.40, blue: 0.75) : .white)
             .padding(.horizontal, 10).padding(.vertical, 6)
@@ -406,7 +415,10 @@ struct TrainingPickers: View {
     /// Not chosen: clear glass with just the heading (like an unset filter). Chosen: solid white with the value.
     private func pickerChip(_ title: String, _ symbol: String?, active: Bool) -> some View {
         HStack(spacing: 6) {
-            if let symbol { Image(systemName: symbol) }
+            if let symbol {
+                // the swimmer is a flat, wide glyph and looks smaller than the upright figures: one step up
+                Image(systemName: symbol).imageScale(symbol == "figure.pool.swim" ? .medium : .small)
+            }
             Text(title)
             Image(systemName: "chevron.down").font(.caption2.weight(.bold)).opacity(0.8)
         }
