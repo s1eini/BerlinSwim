@@ -138,7 +138,7 @@ def split_address(line: str) -> dict:
 
 
 def list_page_count(s: str) -> int:
-    nums = [int(n) for n in re.findall(r'href="/baeder/page/(\d+)/"', s)]
+    nums = [int(n) for n in re.findall(r'href="/baeder/page/(\d+)/[^"]*"', s)]
     return max(nums) if nums else 1
 
 
