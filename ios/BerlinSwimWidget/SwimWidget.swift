@@ -135,6 +135,8 @@ struct SwimWidget: Widget {
         .configurationDisplayName("Schwimmen gehen")
         .description("Bäder, die jetzt offen und erreichbar sind – mit Restzeit fürs Training.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        // Margins are applied in SwimWidgetView so the medium widget can use slimmer vertical ones.
+        .contentMarginsDisabled()
     }
 }
 
@@ -147,17 +149,30 @@ struct BerlinSwimWidgets: WidgetBundle {
 
 struct SwimWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetContentMargins) private var margins
     let entry: SwimEntry
 
     private var top: [SwimPlan] { entry.plans.filter { $0.status <= .tight } }
 
     var body: some View {
+        content.padding(insets)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch family {
         case .systemSmall: small
-        case .systemMedium: list(limit: 3)
+        case .systemMedium: mediumList
         case .systemLarge: largeList
         default: small
         }
+    }
+
+    /// System margins, except the medium widget: header plus three two-line rows only fit the
+    /// ~158 pt tall medium widget of 6.1–6.3" iPhones with slimmer top/bottom margins.
+    private var insets: EdgeInsets {
+        guard family == .systemMedium else { return margins }
+        return EdgeInsets(top: 10, leading: margins.leading, bottom: 10, trailing: margins.trailing)
     }
 
     /// "45 min Training · Anreise mit ÖPNV · 50 m"
@@ -240,7 +255,15 @@ struct SwimWidgetView: View {
         }
     }
 
-    private func spreadList(limit: Int) -> some View {
+    /// Three rows where they fit; two as a fallback (e.g. larger text sizes or smaller devices).
+    private var mediumList: some View {
+        ViewThatFits(in: .vertical) {
+            spreadList(limit: 3, minGap: 2, footer: false)
+            spreadList(limit: 2, minGap: 2, footer: false)
+        }
+    }
+
+    private func spreadList(limit: Int, minGap: CGFloat = 8, footer: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             listHeader
             if top.isEmpty {
@@ -249,12 +272,12 @@ struct SwimWidgetView: View {
                 Spacer()
             } else {
                 ForEach(top.prefix(limit)) { plan in
-                    Spacer(minLength: 8).frame(maxHeight: 30)
+                    Spacer(minLength: minGap).frame(maxHeight: 30)
                     Link(destination: url(plan)) { row(plan) }
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: footer ? minGap : 0)
             }
-            if let d = entry.dataDate {
+            if footer, let d = entry.dataDate {
                 Text("Quelle: berlinerbaeder.de · Stand \(Fmt.weekdayClock(d, relativeTo: entry.date))")
                     .font(.caption2).opacity(0.6)
             }
@@ -268,7 +291,7 @@ struct SwimWidgetView: View {
                 Image(systemName: "figure.pool.swim")
                 Text(headerText).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .font(.caption.weight(.semibold))
+            .font(.caption2)
             Spacer()
             Button(intent: RefreshIntent()) {
                 Image(systemName: "arrow.clockwise").font(.caption)
@@ -278,33 +301,16 @@ struct SwimWidgetView: View {
         .opacity(0.9)
     }
 
-    private func list(limit: Int) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            listHeader
-            if top.isEmpty {
-                Spacer()
-                empty
-                Spacer()
-            } else {
-                ForEach(top.prefix(limit)) { plan in
-                    Link(destination: url(plan)) { row(plan) }
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .foregroundStyle(.white)
-    }
-
     /// Two grid rows so left and right share a text baseline:
     /// name ⟷ "schwimmen bis", chips ⟷ "21:30".
     private func row(_ plan: SwimPlan) -> some View {
         let time = timeLines(plan)
         // Left column takes all remaining width (maxWidth: .infinity); the right column is only as
         // wide as its content (no maxWidth) and right-aligned via gridColumnAlignment.
-        return Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 0) {
+        return Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 2) {
             GridRow(alignment: .firstTextBaseline) {
                 Text(plan.pool.compactName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.footnote.weight(.semibold))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(time.caption)
@@ -316,7 +322,7 @@ struct SwimWidgetView: View {
                 facts(plan, lane: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(time.value)
-                    .font(.headline.monospacedDigit()).fontWeight(.bold)
+                    .font(.footnote.monospacedDigit()).fontWeight(.semibold)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .fixedSize() // never truncate the time
