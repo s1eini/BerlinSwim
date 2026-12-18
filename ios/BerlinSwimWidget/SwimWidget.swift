@@ -187,13 +187,27 @@ struct SwimWidgetView: View {
         String(localized: "\(Fmt.minutes(entry.trainingMinutes)) Training")
     }
 
-    /// Travel time, lane length (medium/large only) and, if known, occupancy.
+    /// Travel time, lane length and water temperature (medium/large only) and, if known, occupancy.
+    /// The chips never wrap or shrink, so the temperature is the first to go when the row runs out of width.
+    @ViewBuilder
     private func facts(_ plan: SwimPlan, lane: Bool = false) -> some View {
+        if lane, let t = plan.pool.waterTempC {
+            ViewThatFits(in: .horizontal) {
+                chips(plan, lane: lane, temperature: t)
+                chips(plan, lane: lane, temperature: nil)
+            }
+        } else {
+            chips(plan, lane: lane, temperature: nil)
+        }
+    }
+
+    private func chips(_ plan: SwimPlan, lane: Bool, temperature: Double?) -> some View {
         HStack(spacing: 4) {
             if plan.travelKnown { FactChip(text: plan.travelText, symbol: TravelMode.travelSymbol, compact: true) }
             if lane, let l = plan.window?.laneLength ?? plan.pool.laneLength {
                 FactChip(text: "\(l) m", compact: true)
             }
+            if let temperature { FactChip(text: Fmt.shortTemperature(temperature), compact: true) }
             if let o = plan.occupancy {
                 FactChip(text: o.shortTitle, symbol: "person.2.fill", tint: o.color, compact: true)
             }

@@ -59,6 +59,11 @@ public enum Fmt {
     public static func temperature(_ c: Double) -> String {
         c.formatted(.number.precision(.fractionLength(1)).locale(.autoupdatingCurrent)) + " °C"
     }
+
+    /// Short form for tight spaces (widget chips): "26,5°".
+    public static func shortTemperature(_ c: Double) -> String {
+        c.formatted(.number.precision(.fractionLength(1)).locale(.autoupdatingCurrent)) + "°"
+    }
 }
 
 public extension TravelMode {
