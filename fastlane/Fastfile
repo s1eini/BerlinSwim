@@ -10,6 +10,10 @@
 
 default_platform(:ios)
 
+# Read all files as UTF-8 even when the shell has no UTF-8 locale (no LANG/LC_ALL): otherwise Ruby
+# falls back to US-ASCII and parsing project.yml below fails with "invalid byte sequence in US-ASCII".
+Encoding.default_external = Encoding::UTF_8
+
 # Absolute paths: fastlane runs actions from the repo root, so relative paths would break.
 ROOT = File.expand_path("..", __dir__)
 METADATA = File.join(ROOT, "fastlane/metadata")
