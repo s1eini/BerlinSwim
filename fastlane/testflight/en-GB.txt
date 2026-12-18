@@ -1,1 +1,1 @@
-Small polish on the home screen: the filter chips (50 m, Sauna, Accessible) now always have the same height and consistent spacing between symbol and text, and they no longer change size when toggled. The swimmer symbol in the dropdown is slightly larger. Please check in particular: the chips on iPhone and iPad, also with large text.
+Reworked widget.

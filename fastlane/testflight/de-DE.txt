@@ -1,1 +1,1 @@
-Kleine Feinarbeit an der Startseite: Die Filter-Chips (50 m, Sauna, Barrierefrei) sind jetzt immer gleich hoch, haben einheitliche Abstände zwischen Symbol und Text und ändern ihre Größe nicht mehr, wenn man sie ein- oder ausschaltet. Das Schwimmer-Symbol im Dropdown ist etwas größer. Bitte besonders prüfen: die Chips auf iPhone und iPad, auch mit großer Schrift.
+Überarbeitetes Widget.
