@@ -56,13 +56,21 @@ public enum Fmt {
         return L("\(wd) ab \(clock(d))")
     }
 
-    public static func temperature(_ c: Double) -> String {
-        c.formatted(.number.precision(.fractionLength(1)).locale(.autoupdatingCurrent)) + " °C"
+    /// Water temperature in the user's unit (iOS region / temperature setting): "26,5 °C", "79.7°F".
+    /// `usage: .weather` converts the Celsius value into the locale's preferred unit.
+    public static func temperature(_ c: Double, locale: Locale = .autoupdatingCurrent) -> String {
+        Measurement(value: c, unit: UnitTemperature.celsius)
+            .formatted(.measurement(width: .abbreviated, usage: .weather,
+                                    numberFormatStyle: .number.precision(.fractionLength(1)))
+                .locale(locale))
     }
 
-    /// Short form for tight spaces (widget chips): "26,5°".
-    public static func shortTemperature(_ c: Double) -> String {
-        c.formatted(.number.precision(.fractionLength(1)).locale(.autoupdatingCurrent)) + "°"
+    /// Short form for tight spaces (widget chips): "26,5°", "79.7°".
+    /// Derived from the full form: `.narrow` only drops the unit in some locales (en_US), not in de_DE.
+    public static func shortTemperature(_ c: Double, locale: Locale = .autoupdatingCurrent) -> String {
+        let full = temperature(c, locale: locale)
+        guard let degree = full.firstIndex(of: "°") else { return full }
+        return full[..<degree].trimmingCharacters(in: .whitespaces) + "°"
     }
 }
 
