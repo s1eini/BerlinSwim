@@ -179,6 +179,19 @@ func planner(training: Int = 60, change: Int = 15, configure: (inout SwimPrefere
         #expect(plan.leaveBy == nil)
     }
 
+    @Test func tightWindowLaterTodaySaysWhenItOpens() {
+        // 01:00 at night, short early slot 06:30–08:00 (Badeschluss 07:30): reachable, but only 40 min
+        let early = makePool(slots: [Slot(start: t(6, 30), end: t(8), kind: .public)], lane: 25)
+        let plan = planner(change: 20).plan(for: early, now: t(1), travel: 15 * 60)
+        #expect(plan.status == .tight && plan.usableMinutes == 40)
+        #expect(plan.opensLater)
+        #expect(plan.statusSentence == L("Öffnet um \(Fmt.clock(t(6, 30))) Uhr – nur \(Fmt.minutes(40)) Schwimmzeit"))
+        #expect(plan.timeLines().caption == L("ab \(Fmt.clock(t(6, 30)))"))
+        // an already running short window keeps "nur noch"
+        let running = planner().plan(for: evening, now: t(20, 10), travel: 20 * 60)
+        #expect(!running.opensLater && running.timeLines().caption == L("nur noch"))
+    }
+
     @Test func entryCutoffMakesItImpossible() {
         // arrive 21:05 > Einlass 21:00
         let plan = planner(training: 10).plan(for: evening, now: t(20, 45), travel: 20 * 60)

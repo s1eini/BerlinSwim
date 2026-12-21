@@ -1234,6 +1234,26 @@
           }
         }
       }
+    },
+    "ab %@, nur %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from %1$@, only %2$@"
+          }
+        }
+      }
+    },
+    "Öffnet um %@ Uhr – nur %@ Schwimmzeit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens at %1$@ – only %2$@ of swim time"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

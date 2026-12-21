@@ -122,7 +122,9 @@ public extension SwimPlan {
         let clock = Fmt.clock
         return switch status {
         case .goNow: closingSoon ? L("noch \(Fmt.minutes(usableMinutes))") : swimEnd.map { L("bis \(clock($0))") }
-        case .tight: L("nur \(Fmt.minutes(usableMinutes))")
+        case .tight:
+            if opensLater, let w = window { L("ab \(clock(w.start)), nur \(Fmt.minutes(usableMinutes))") }
+            else { L("nur \(Fmt.minutes(usableMinutes))") }
         case .later: window.map { L("ab \(clock($0.start))") }
         case .notToday, .closed: nextWindow.map { Fmt.dayFrom($0.start, relativeTo: plannedAt) }
         }
@@ -135,6 +137,7 @@ public extension SwimPlan {
         return switch status {
         case .goNow where closingSoon: (L("Schwimmzeit"), Fmt.minutes(usableMinutes))
         case .goNow: (L("schwimmen bis"), swimEnd.map(Fmt.clock) ?? "–") // Badeschluss, not closing time
+        case .tight where opensLater: (window.map { L("ab \(Fmt.clock($0.start))") } ?? "", L("nur \(Fmt.minutes(usableMinutes))"))
         case .tight: (L("nur noch"), Fmt.minutes(usableMinutes))
         case .later: (L("öffnet"), window.map { Fmt.clock($0.start) } ?? "–")
         case .notToday where missedToday: (L("heute zu spät"), nextWindow.map { Fmt.dayFrom($0.start, relativeTo: now) } ?? "")
@@ -151,6 +154,9 @@ public extension SwimPlan {
             return L("Noch \(Fmt.minutes(usableMinutes)) Schwimmzeit")
         case .goNow:
             return swimEnd.map { L("Schwimmen bis \(Fmt.clock($0)) Uhr") } ?? status.title
+        case .tight where opensLater:
+            guard let w = window else { fallthrough }
+            return L("Öffnet um \(Fmt.clock(w.start)) Uhr – nur \(Fmt.minutes(usableMinutes)) Schwimmzeit")
         case .tight:
             return L("Nur noch \(Fmt.minutes(usableMinutes)) Schwimmzeit")
         case .later:
@@ -193,6 +199,13 @@ public extension SwimPlan {
         case .tight: swimEnd.map { L("Badeschluss \(Fmt.clock($0)) – weniger als dein Training") }
         case .notToday, .closed: nil
         }
+    }
+
+    /// True when the plan's window hasn't started by the time you'd arrive (e.g. a short early-morning
+    /// slot seen at night): texts then say when it opens instead of "nur noch …", which reads as running out now.
+    var opensLater: Bool {
+        guard let window else { return false }
+        return window.start > arrival
     }
 
     /// "Frauen bis 22:30" when a women-only session is the only option today.
