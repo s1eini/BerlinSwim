@@ -1,1 +1,1 @@
-Überarbeitetes Widget.
+Die Wassertemperatur erscheint jetzt in der Einheit, die im iPhone eingestellt ist (°C oder °F, siehe Einstellungen › Allgemein › Sprache & Region). Kurze Schwimmzeiten, die erst später am Tag beginnen, zeigen jetzt, wann das Bad öffnet, z. B. „Öffnet um 06:30 Uhr – nur 40 min Schwimmzeit“.

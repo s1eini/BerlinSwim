@@ -1,1 +1,1 @@
-Reworked widget.
+Water temperature now appears in the unit set on your iPhone (°C or °F, see Settings › General › Language & Region). Short swim times that start later in the day now show when the pool opens, e.g. "Opens at 06:30 – only 40 min of swim time".
